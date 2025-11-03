@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Collections.Generic;
+using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -17,20 +18,26 @@ public class Plugin : BaseUnityPlugin
 
   public void Awake()
   {
-		Log = this.Logger;
+    Log = this.Logger;
 
-		var assembly = Assembly.GetExecutingAssembly();
-		Harmony harmony = new(GUID);
-		harmony.PatchAll(assembly);
+    var assembly = Assembly.GetExecutingAssembly();
+    Harmony harmony = new(GUID);
+    harmony.PatchAll(assembly);
   }
 }
 
 [HarmonyPatch]
 class Patch
 {
+  static IEnumerable<MethodBase> TargetMethods()
+  {
+    yield return AccessTools.Method(type: typeof(ScrollUI), name: "OnEnable");
+    yield return AccessTools.Method(type: typeof(ScrollRect), name: "OnEnable");
+  }
+
   public static void Postfix(ScrollRect __instance)
   {
-		__instance.m_MovementType = ScrollRect.MovementType.Clamped;
-		__instance.elasticity = 0;
+    __instance.m_MovementType = ScrollRect.MovementType.Clamped;
+    __instance.elasticity = 0;
   }
 }
